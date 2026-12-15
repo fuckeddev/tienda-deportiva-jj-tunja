@@ -5,10 +5,10 @@ import { getAdminOverview } from "@/server/services/adminService";
 
 export const dynamic = "force-dynamic";
 
-export default async function AdminDashboardPage() {
+export default async function PanelPrivadoPage() {
   const admin = await getAuthenticatedAdmin();
   if (!admin || admin.role !== "ADMIN") {
-    redirect("/admin/login");
+    redirect("/acceso");
   }
 
   const initialOverview = await getAdminOverview();

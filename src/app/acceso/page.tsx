@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Eye, EyeOff, Lock } from "lucide-react";
 
-export default function AdminLoginPage() {
+export default function AccesoPrivadoPage() {
   const router = useRouter();
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
@@ -27,7 +27,7 @@ export default function AdminLoginPage() {
       if (!res.ok) {
         throw new Error(data.error || "Credenciales incorrectas.");
       }
-      router.push("/admin");
+      router.push("/panel");
       router.refresh();
     } catch (err) {
       setError(
@@ -52,13 +52,13 @@ export default function AdminLoginPage() {
 
           <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-neutral-500 mb-1">
             <Lock className="w-3.5 h-3.5" />
-            Acceso Privado Admin
+            Acceso Privado
           </div>
           <h1 className="text-2xl font-extrabold tracking-tight text-black">
             Tienda Deportiva JJ
           </h1>
           <p className="text-xs text-neutral-500 mt-1">
-            Tunja, Boyacá — Administración del catálogo digital.
+            Tunja, Boyacá — Acceso privado.
           </p>
         </div>
 
@@ -73,7 +73,6 @@ export default function AdminLoginPage() {
               autoComplete="username"
               value={identifier}
               onChange={(e) => setIdentifier(e.target.value)}
-              placeholder="admin@tiendajjtunja.com"
               className="w-full rounded-md border border-neutral-300 bg-white px-3.5 py-2.5 text-sm text-black placeholder:text-neutral-400 focus:border-black focus:outline-none"
             />
           </div>
@@ -89,7 +88,6 @@ export default function AdminLoginPage() {
                 autoComplete="current-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
                 className="w-full rounded-md border border-neutral-300 bg-white pl-3.5 pr-11 py-2.5 text-sm text-black placeholder:text-neutral-400 focus:border-black focus:outline-none"
               />
               <button
@@ -118,7 +116,7 @@ export default function AdminLoginPage() {
             disabled={loading}
             className="w-full min-h-[46px] bg-black hover:bg-neutral-800 text-white text-sm font-semibold rounded-md disabled:opacity-50 transition"
           >
-            {loading ? "Verificando..." : "Ingresar al Panel"}
+            {loading ? "Verificando..." : "Ingresar"}
           </button>
         </form>
       </div>

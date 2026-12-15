@@ -4,7 +4,7 @@ export const loginSchema = z.object({
   identifier: z
     .string()
     .trim()
-    .min(2, "Ingresa tu correo o usuario de administrador.")
+    .min(2, "Ingresa tu correo o usuario.")
     .max(120),
   password: z
     .string()
@@ -125,3 +125,4 @@ export const contactMessageSchema = z.object({
 export const messagePatchSchema = z.object({
   is_read: z.boolean(),
 });
+

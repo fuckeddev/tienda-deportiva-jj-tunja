@@ -49,7 +49,7 @@ export default function AdminShell({ adminUser, initialData }: AdminShellProps) 
   const refreshOverview = useCallback(async () => {
     const res = await fetch("/api/admin/overview", { cache: "no-store" });
     if (res.status === 401) {
-      router.push("/admin/login");
+      router.push("/acceso");
       return;
     }
     if (!res.ok) {
@@ -61,7 +61,7 @@ export default function AdminShell({ adminUser, initialData }: AdminShellProps) 
 
   async function handleLogout() {
     await fetch("/api/auth/logout", { method: "POST" });
-    router.push("/admin/login");
+    router.push("/acceso");
     router.refresh();
   }
 
@@ -88,7 +88,7 @@ export default function AdminShell({ adminUser, initialData }: AdminShellProps) 
         <div className="mx-auto max-w-7xl px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-white/60">
-              Panel de Administración · {adminUser.email}
+              Acceso Privado · {adminUser.email}
             </p>
             <h1 className="text-lg font-extrabold tracking-tight">
               {data.storeSettings.store_name} — {data.storeSettings.city}
@@ -199,3 +199,4 @@ export default function AdminShell({ adminUser, initialData }: AdminShellProps) 
     </div>
   );
 }
+

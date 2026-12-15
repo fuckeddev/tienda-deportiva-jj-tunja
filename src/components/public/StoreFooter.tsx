@@ -54,8 +54,8 @@ export default function StoreFooter({ settings, categories }: StoreFooterProps) 
               </a>
             </li>
             <li>
-              <Link href="/admin/login" className="text-white/55 hover:text-white transition">
-                Panel Administrador
+              <Link href="/acceso" className="text-white/40 hover:text-white/75 transition">
+                Acceso privado
               </Link>
             </li>
           </ul>
@@ -68,3 +68,4 @@ export default function StoreFooter({ settings, categories }: StoreFooterProps) 
     </footer>
   );
 }
+

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Menu, Search, User, X } from "lucide-react";
+import { Menu, Search, X } from "lucide-react";
 import type { Category } from "@/lib/types";
 
 interface StickyHeaderProps {
@@ -69,7 +69,7 @@ export default function StickyHeader({
           </span>
         </a>
 
-        {/* Right: Search & Discreet Admin icon (no cart icon) */}
+        {/* Right: Search & Discreet Private Access icon (no cart icon) */}
         <div className="flex items-center justify-end gap-2 sm:gap-3">
           <button
             type="button"
@@ -82,12 +82,18 @@ export default function StickyHeader({
           </button>
 
           <Link
-            href="/admin/login"
-            className="inline-flex items-center justify-center p-2 -mr-2 text-white/85 hover:text-white transition"
-            aria-label="Acceso Administrador"
-            title="Acceso Administrador"
+            href="/acceso"
+            className="inline-flex items-center justify-center p-2 -mr-2 text-white/40 hover:text-white/75 transition"
+            aria-label="Acceso privado"
           >
-            <User className="w-5 h-5 stroke-[1.75]" />
+            <span
+              aria-hidden="true"
+              className="inline-flex flex-col items-center justify-center gap-[3px] w-5 h-5 rounded-[3px] border border-current"
+            >
+              <span className="w-2.5 h-[1.5px] bg-current rounded-full" />
+              <span className="w-2.5 h-[1.5px] bg-current rounded-full" />
+              <span className="w-2.5 h-[1.5px] bg-current rounded-full" />
+            </span>
           </Link>
         </div>
       </div>
@@ -136,3 +142,4 @@ export default function StickyHeader({
     </header>
   );
 }
+

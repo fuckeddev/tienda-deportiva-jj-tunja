@@ -19,10 +19,11 @@ export async function getAuthenticatedAdmin(): Promise<AdminSessionUser | null> 
 export async function requireAdminSession(): Promise<AdminSessionUser> {
   const session = await getAuthenticatedAdmin();
   if (!session) {
-    throw new AuthError("No autenticado. Inicia sesión como administrador.", 401);
+    throw new AuthError("No autenticado.", 401);
   }
   if (session.role !== "ADMIN") {
-    throw new AuthError("Acceso restringido al rol ADMIN.", 403);
+    throw new AuthError("Acceso restringido.", 403);
   }
   return session;
 }
+
