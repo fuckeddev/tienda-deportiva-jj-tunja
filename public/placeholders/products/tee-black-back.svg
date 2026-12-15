@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1125" width="900" height="1125">
+  <rect width="900" height="1125" fill="#EAEAEA"/>
+  <ellipse cx="450" cy="985" rx="220" ry="20" fill="#000000" fill-opacity="0.06"/>
+  
+      <path d="M 285 225 L 190 310 L 232 375 L 285 335 L 285 875 L 615 875 L 615 335 L 668 375 L 710 310 L 615 225 L 515 190 Q 450 208 385 190 Z"
+        fill="#111111" stroke="#404040" stroke-width="3"/>
+      <path d="M 385 190 Q 450 208 515 190" fill="none" stroke="#404040" stroke-width="4"/>
+      <line x1="297" y1="850" x2="603" y2="850" stroke="#404040" stroke-width="1.5" stroke-dasharray="6 4"/>
+      <text x="450" y="420" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="44" font-weight="800" letter-spacing="8" fill="#FFFFFF">JJ STUDIO</text>
+             <text x="450" y="454" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="700" letter-spacing="5" fill="#A3A3A3">ATHLETIC DEPT // TUNJA</text>
+             <rect x="415" y="218" width="70" height="20" fill="#FFFFFF" fill-opacity="0.12"/>
+    
+  <text x="44" y="1068" font-family="Inter, Arial, sans-serif" font-size="15" font-weight="700" letter-spacing="3" fill="#6B7280">ESPALDA // STUDIO</text>
+  <text x="856" y="1068" text-anchor="end" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" letter-spacing="2" fill="#9CA3AF">TIENDA DEPORTIVA JJ</text>
+</svg>

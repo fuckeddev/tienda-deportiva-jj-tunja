@@ -1,0 +1,36 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-white: #ffffff;
+  --text-black: #000000;
+  --studio-gray: #eaeaea;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 88px;
+}
+
+html,
+body {
+  min-height: 100%;
+  background-color: var(--bg-white);
+  color: var(--text-black);
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+a,
+input,
+select,
+textarea {
+  touch-action: manipulation;
+}
+
+::selection {
+  background-color: #000000;
+  color: #ffffff;
+}

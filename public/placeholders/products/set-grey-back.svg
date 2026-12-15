@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1125" width="900" height="1125">
+  <rect width="900" height="1125" fill="#EAEAEA"/>
+  <ellipse cx="450" cy="985" rx="220" ry="20" fill="#000000" fill-opacity="0.06"/>
+  
+      <!-- Top jacket/hoodie -->
+      <path d="M 315 160 L 235 280 L 272 308 L 315 245 L 315 510 L 585 510 L 585 245 L 628 308 L 665 280 L 585 160 L 515 142 Q 450 170 385 142 Z"
+        fill="#6B7280" stroke="#C4C4C4" stroke-width="3"/>
+      <!-- Bottom joggers -->
+      <path d="M 332 535 L 568 535 L 598 945 L 502 945 L 450 705 L 398 945 L 302 945 Z"
+        fill="#6B7280" stroke="#C4C4C4" stroke-width="3"/>
+      <rect x="332" y="535" width="236" height="28" fill="#4B5563" fill-opacity="0.25"/>
+      <text x="450" y="325" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="34" font-weight="800" letter-spacing="6" fill="#111111">JJ SET</text>
+             <rect x="505" y="610" width="52" height="58" fill="none" stroke="#C4C4C4" stroke-width="2"/>
+    
+  <text x="44" y="1068" font-family="Inter, Arial, sans-serif" font-size="15" font-weight="700" letter-spacing="3" fill="#6B7280">ESPALDA // STUDIO</text>
+  <text x="856" y="1068" text-anchor="end" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" letter-spacing="2" fill="#9CA3AF">TIENDA DEPORTIVA JJ</text>
+</svg>
