@@ -86,7 +86,7 @@ export default function ProductDetailModal({
 
             {hasOffer && (
               <span className="absolute top-4 left-4 rounded-full bg-white px-3 py-1 text-xs font-medium text-black shadow-sm">
-                Oferta
+                3+ prendas / Outfit
               </span>
             )}
 
@@ -156,20 +156,19 @@ export default function ProductDetailModal({
                 {product.name}
               </h2>
 
-              <div className="mt-2.5 flex flex-wrap items-baseline gap-3">
-                {hasOffer && product.sale_price !== null ? (
-                  <>
-                    <span className="text-xl font-bold text-black">
+              <div className="mt-2.5 space-y-2">
+                <p className="text-xl font-bold text-black">
+                  {formatCOP(product.regular_price)}
+                </p>
+                {hasOffer && product.sale_price !== null && (
+                  <div className="rounded border border-emerald-200 bg-emerald-50/70 px-3 py-2">
+                    <p className="text-[11px] font-semibold uppercase tracking-wider text-emerald-900">
+                      Precio después de 3 prendas u outfit completo
+                    </p>
+                    <p className="text-base font-bold text-emerald-950 mt-0.5">
                       {formatCOP(product.sale_price)}
-                    </span>
-                    <span className="text-sm text-neutral-400 line-through">
-                      {formatCOP(product.regular_price)}
-                    </span>
-                  </>
-                ) : (
-                  <span className="text-xl font-bold text-black">
-                    {formatCOP(product.regular_price)}
-                  </span>
+                    </p>
+                  </div>
                 )}
               </div>
             </div>
@@ -225,3 +224,4 @@ export default function ProductDetailModal({
     </div>
   );
 }
+

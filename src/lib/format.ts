@@ -29,18 +29,13 @@ export function buildWhatsAppProductUrl(
   product: Pick<Product, "name" | "regular_price" | "sale_price">
 ): string {
   const digits = normalizeWhatsAppDigits(whatsappNumber);
-  const effectivePrice =
+  const priceText = formatCOP(product.regular_price);
+  const promoNote =
     product.sale_price !== null && product.sale_price < product.regular_price
-      ? product.sale_price
-      : product.regular_price;
-
-  const priceText = formatCOP(effectivePrice);
-  const offerNote =
-    product.sale_price !== null && product.sale_price < product.regular_price
-      ? ` (precio oferta, antes ${formatCOP(product.regular_price)})`
+      ? ` (o ${formatCOP(product.sale_price)} después de 3 prendas u outfit completo)`
       : "";
 
-  const message = `Hola Tienda Deportiva JJ Tunja, me interesa la prenda "${product.name}" con precio ${priceText}${offerNote}. ¿Qué tallas tienen disponibles?`;
+  const message = `Hola Tienda Deportiva JJ Tunja, me interesa la prenda "${product.name}" con precio ${priceText}${promoNote}. ¿Qué tallas tienen disponibles?`;
   return `https://wa.me/${digits}?text=${encodeURIComponent(message)}`;
 }
 
@@ -54,3 +49,4 @@ export function buildWhatsAppStoreUrl(
     "Hola Tienda Deportiva JJ Tunja, quiero consultar por prendas del catálogo.";
   return `https://wa.me/${digits}?text=${encodeURIComponent(text)}`;
 }
+

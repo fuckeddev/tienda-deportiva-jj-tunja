@@ -65,10 +65,10 @@ export default function ProductCard({ product, onSelect }: ProductCardProps) {
           </span>
         )}
 
-        {/* Floating white "Oferta" pill (top-right) */}
+        {/* Floating white 3+ / Outfit pill (top-right) */}
         {hasOffer && (
           <span className="absolute top-3 right-3 z-10 rounded-full bg-white px-3 py-1 text-[11px] font-medium text-black shadow-sm">
-            Oferta
+            3+ prendas / Outfit
           </span>
         )}
 
@@ -123,23 +123,21 @@ export default function ProductCard({ product, onSelect }: ProductCardProps) {
           {product.name}
         </h3>
 
-        <div className="mt-1 flex flex-wrap items-baseline gap-x-2">
-          {hasOffer && product.sale_price !== null ? (
-            <>
-              <span className="text-sm font-semibold text-black">
+        <div className="mt-1 space-y-0.5">
+          <p className="text-sm font-semibold text-black">
+            {formatCOP(product.regular_price)}
+          </p>
+          {hasOffer && product.sale_price !== null && (
+            <p className="text-[11px] leading-snug text-neutral-600">
+              <span className="font-semibold text-emerald-800">
                 {formatCOP(product.sale_price)}
-              </span>
-              <span className="text-xs font-normal text-neutral-400 line-through">
-                {formatCOP(product.regular_price)}
-              </span>
-            </>
-          ) : (
-            <span className="text-sm font-semibold text-black">
-              {formatCOP(product.regular_price)}
-            </span>
+              </span>{" "}
+              después de 3 prendas u outfit completo
+            </p>
           )}
         </div>
       </div>
     </article>
   );
 }
+

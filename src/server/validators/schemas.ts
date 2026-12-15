@@ -66,7 +66,7 @@ export const productSchema = z
   .refine(
     (data) => data.sale_price === null || data.sale_price < data.regular_price,
     {
-      message: "El precio de oferta debe ser menor al precio regular.",
+      message: "El precio después de 3 prendas u outfit completo debe ser menor al precio regular.",
       path: ["sale_price"],
     }
   );

@@ -48,6 +48,7 @@ export default function ProductsManager({
   const [categoryId, setCategoryId] = useState(categories[0]?.id ?? "");
   const [description, setDescription] = useState("");
   const [regularPrice, setRegularPrice] = useState("");
+  const [hasPromoPrice, setHasPromoPrice] = useState(false);
   const [salePrice, setSalePrice] = useState("");
   const [sizes, setSizes] = useState<string[]>(["S", "M", "L", "XL"]);
   const [customSize, setCustomSize] = useState("");
@@ -78,6 +79,7 @@ export default function ProductsManager({
     setCategoryId(categories[0]?.id ?? "");
     setDescription("");
     setRegularPrice("");
+    setHasPromoPrice(false);
     setSalePrice("");
     setSizes(["S", "M", "L", "XL"]);
     setCustomSize("");
@@ -94,7 +96,9 @@ export default function ProductsManager({
     setCategoryId(product.category_id);
     setDescription(product.description);
     setRegularPrice(String(product.regular_price));
-    setSalePrice(product.sale_price !== null ? String(product.sale_price) : "");
+    const activePromo = product.sale_price !== null;
+    setHasPromoPrice(activePromo);
+    setSalePrice(activePromo ? String(product.sale_price) : "");
     setSizes(product.sizes ?? []);
     setCustomSize("");
     setAvailabilityStatus(product.availability_status);
@@ -186,7 +190,7 @@ export default function ProductsManager({
         name,
         description,
         regular_price: Number(regularPrice),
-        sale_price: salePrice.trim() ? Number(salePrice) : null,
+        sale_price: hasPromoPrice && salePrice.trim() ? Number(salePrice) : null,
         sizes,
         availability_status: availabilityStatus,
         is_active: isActive,
@@ -340,7 +344,7 @@ export default function ProductsManager({
                       </span>
                       {hasOffer && (
                         <span className="rounded-full bg-neutral-100 border border-neutral-300 px-2 py-0.5 text-[10px] font-semibold">
-                          Oferta
+                          3+ prendas / Outfit
                         </span>
                       )}
                       <span
@@ -365,19 +369,13 @@ export default function ProductsManager({
                       {product.name}
                     </h3>
 
-                    <div className="mt-1 flex items-baseline gap-2 text-xs">
-                      {hasOffer && product.sale_price !== null ? (
-                        <>
-                          <span className="font-bold text-black">
-                            {formatCOP(product.sale_price)}
-                          </span>
-                          <span className="text-neutral-400 line-through">
-                            {formatCOP(product.regular_price)}
-                          </span>
-                        </>
-                      ) : (
-                        <span className="font-bold text-black">
-                          {formatCOP(product.regular_price)}
+                    <div className="mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-xs">
+                      <span className="font-bold text-black">
+                        {formatCOP(product.regular_price)}
+                      </span>
+                      {hasOffer && product.sale_price !== null && (
+                        <span className="text-emerald-800 font-semibold">
+                          {formatCOP(product.sale_price)} (3+ prendas / outfit)
                         </span>
                       )}
                     </div>
@@ -482,7 +480,7 @@ export default function ProductsManager({
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-700 mb-1">
                     Precio regular (COP)
@@ -495,21 +493,6 @@ export default function ProductsManager({
                     value={regularPrice}
                     onChange={(e) => setRegularPrice(e.target.value)}
                     placeholder="95000"
-                    className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm focus:border-black focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-700 mb-1">
-                    Precio oferta (opcional)
-                  </label>
-                  <input
-                    type="number"
-                    min={500}
-                    step={500}
-                    value={salePrice}
-                    onChange={(e) => setSalePrice(e.target.value)}
-                    placeholder="79000"
                     className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm focus:border-black focus:outline-none"
                   />
                 </div>
@@ -529,6 +512,40 @@ export default function ProductsManager({
                     <option value="sold_out">Agotado</option>
                   </select>
                 </div>
+              </div>
+
+              <div className="rounded-md border border-neutral-200 bg-neutral-50/70 p-3.5 space-y-3">
+                <label className="flex items-center gap-2 text-xs font-semibold text-neutral-800 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={hasPromoPrice}
+                    onChange={(e) => {
+                      const checked = e.target.checked;
+                      setHasPromoPrice(checked);
+                      if (!checked) setSalePrice("");
+                    }}
+                    className="h-4 w-4 accent-black"
+                  />
+                  Activar precio después de 3 prendas u outfit completo
+                </label>
+
+                {hasPromoPrice && (
+                  <div>
+                    <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-700 mb-1">
+                      Precio después de 3 prendas u outfit completo (COP)
+                    </label>
+                    <input
+                      type="number"
+                      required
+                      min={500}
+                      step={500}
+                      value={salePrice}
+                      onChange={(e) => setSalePrice(e.target.value)}
+                      placeholder="79000"
+                      className="w-full rounded-md border border-neutral-300 bg-white px-3 py-2 text-sm focus:border-black focus:outline-none"
+                    />
+                  </div>
+                )}
               </div>
 
               {/* Sizes */}
@@ -722,3 +739,4 @@ export default function ProductsManager({
     </div>
   );
 }
+

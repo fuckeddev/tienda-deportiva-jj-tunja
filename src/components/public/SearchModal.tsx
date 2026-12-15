@@ -98,11 +98,9 @@ export default function SearchModal({
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
               {results.map((product) => {
                 const thumb = product.images[0]?.image_url;
-                const activePrice =
+                const hasPromo =
                   product.sale_price !== null &&
-                  product.sale_price < product.regular_price
-                    ? product.sale_price
-                    : product.regular_price;
+                  product.sale_price < product.regular_price;
 
                 return (
                   <button
@@ -127,8 +125,13 @@ export default function SearchModal({
                       {product.name}
                     </p>
                     <p className="text-xs font-semibold text-black">
-                      {formatCOP(activePrice)}
+                      {formatCOP(product.regular_price)}
                     </p>
+                    {hasPromo && product.sale_price !== null && (
+                      <p className="text-[11px] font-medium text-emerald-800">
+                        {formatCOP(product.sale_price)} · 3+ / outfit
+                      </p>
+                    )}
                   </button>
                 );
               })}
@@ -139,3 +142,4 @@ export default function SearchModal({
     </div>
   );
 }
+
