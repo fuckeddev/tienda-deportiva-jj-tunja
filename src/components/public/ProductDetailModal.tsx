@@ -1,22 +1,37 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight, MessageCircle, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Layers, MessageCircle, Minus, Plus, X } from "lucide-react";
 import { buildWhatsAppProductUrl, formatCOP } from "@/lib/format";
+import {
+  hasOutfitPrice,
+  makeOutfitKey,
+  OUTFIT_MIN_ITEMS,
+  type OutfitSummary,
+} from "@/lib/outfit";
 import type { Product } from "@/lib/types";
 
 interface ProductDetailModalProps {
   product: Product | null;
   whatsappNumber: string;
+  outfitSummary: OutfitSummary;
+  onAddToOutfit: (product: Product, size: string | null) => void;
+  onUpdateOutfitQty: (key: string, delta: number) => void;
+  onOpenOutfitDrawer: () => void;
   onClose: () => void;
 }
 
 export default function ProductDetailModal({
   product,
   whatsappNumber,
+  outfitSummary,
+  onAddToOutfit,
+  onUpdateOutfitQty,
+  onOpenOutfitDrawer,
   onClose,
 }: ProductDetailModalProps) {
   const [imageIdx, setImageIdx] = useState(0);
+  const [selectedSize, setSelectedSize] = useState<string | null>(null);
   const trackRef = useRef<HTMLDivElement | null>(null);
 
   const images = product?.images ?? [];
@@ -41,6 +56,7 @@ export default function ProductDetailModal({
 
   useEffect(() => {
     setImageIdx(0);
+    setSelectedSize(null);
     if (trackRef.current) {
       trackRef.current.scrollLeft = 0;
     }
@@ -64,9 +80,14 @@ export default function ProductDetailModal({
 
   if (!product) return null;
 
-  const hasOffer =
-    product.sale_price !== null && product.sale_price < product.regular_price;
+  const hasOffer = hasOutfitPrice(product);
   const isSoldOut = product.availability_status === "sold_out";
+  const canQuote = !isSoldOut && (hasOffer || outfitSummary.totalUnits > 0);
+  const currentKey = makeOutfitKey(product.id, selectedSize);
+  const existingLine = outfitSummary.lines.find((l) => l.key === currentKey);
+  const totalForThisProduct = outfitSummary.lines
+    .filter((l) => l.product.id === product.id)
+    .reduce((acc, l) => acc + l.quantity, 0);
   const whatsappUrl = buildWhatsAppProductUrl(whatsappNumber, product);
 
   return (
@@ -219,13 +240,132 @@ export default function ProductDetailModal({
                   {formatCOP(product.regular_price)}
                 </p>
                 {hasOffer && product.sale_price !== null && (
-                  <div className="rounded border border-emerald-200 bg-emerald-50/70 px-3 py-2">
-                    <p className="text-[11px] font-semibold uppercase tracking-wider text-emerald-900">
-                      Precio después de 3 prendas u outfit completo
-                    </p>
-                    <p className="text-base font-bold text-emerald-950 mt-0.5">
-                      {formatCOP(product.sale_price)}
-                    </p>
+                  <div className="rounded border border-emerald-200 bg-emerald-50/70 px-3 py-2.5 space-y-2.5">
+                    <div>
+                      <p className="text-[11px] font-semibold uppercase tracking-wider text-emerald-900">
+                        Precio después de 3 prendas u outfit completo
+                      </p>
+                      <p className="text-base font-bold text-emerald-950 mt-0.5">
+                        {formatCOP(product.sale_price)}
+                      </p>
+                    </div>
+
+                    {!isSoldOut && (
+                      <div className="pt-2 border-t border-emerald-200/80 space-y-2">
+                        {existingLine ? (
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <div className="inline-flex items-center border border-emerald-300 bg-white">
+                              <button
+                                type="button"
+                                onClick={() => onUpdateOutfitQty(existingLine.key, -1)}
+                                aria-label="Quitar una unidad de mi cotización"
+                                className="h-8 w-8 flex items-center justify-center hover:bg-neutral-100 text-black transition"
+                              >
+                                <Minus className="w-3.5 h-3.5" />
+                              </button>
+                              <span className="w-8 text-center text-xs font-bold text-black">
+                                {existingLine.quantity}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => onUpdateOutfitQty(existingLine.key, 1)}
+                                aria-label="Sumar una unidad a mi cotización"
+                                className="h-8 w-8 flex items-center justify-center hover:bg-neutral-100 text-black transition"
+                              >
+                                <Plus className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+
+                            <span className="text-[11px] font-semibold text-emerald-950">
+                              {outfitSummary.discountUnlocked
+                                ? "¡Precio especial activo!"
+                                : `${outfitSummary.totalUnits}/${OUTFIT_MIN_ITEMS} prendas`}
+                            </span>
+
+                            <button
+                              type="button"
+                              onClick={onOpenOutfitDrawer}
+                              className="w-full inline-flex items-center justify-center gap-1.5 bg-emerald-900 hover:bg-emerald-950 text-white px-3 py-2 text-xs font-semibold transition"
+                            >
+                              <Layers className="w-3.5 h-3.5" />
+                              Ver mi cotización ({outfitSummary.totalUnits})
+                            </button>
+                          </div>
+                        ) : (
+                          <div className="space-y-1.5">
+                            <button
+                              type="button"
+                              onClick={() => onAddToOutfit(product, selectedSize)}
+                              className="w-full inline-flex items-center justify-center gap-1.5 bg-emerald-900 hover:bg-emerald-950 text-white px-3 py-2 text-xs font-semibold transition"
+                            >
+                              <Plus className="w-3.5 h-3.5" />
+                              Sumar para armar outfit / 3+ prendas
+                            </button>
+
+                            {(totalForThisProduct > 0 || outfitSummary.totalUnits > 0) && (
+                              <button
+                                type="button"
+                                onClick={onOpenOutfitDrawer}
+                                className="w-full flex items-center justify-between text-[11px] font-semibold text-emerald-950 hover:underline pt-0.5"
+                              >
+                                <span>
+                                  Ver mi cotización ({outfitSummary.totalUnits}{" "}
+                                  {outfitSummary.totalUnits === 1 ? "prenda" : "prendas"})
+                                </span>
+                                <span>{formatCOP(outfitSummary.finalTotal)}</span>
+                              </button>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {!hasOffer && !isSoldOut && outfitSummary.totalUnits > 0 && (
+                  <div className="rounded border border-neutral-200 bg-neutral-50 px-3 py-2.5 space-y-2">
+                    {existingLine ? (
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="inline-flex items-center border border-neutral-300 bg-white">
+                          <button
+                            type="button"
+                            onClick={() => onUpdateOutfitQty(existingLine.key, -1)}
+                            aria-label="Quitar una unidad de mi cotización"
+                            className="h-8 w-8 flex items-center justify-center hover:bg-neutral-100 text-black transition"
+                          >
+                            <Minus className="w-3.5 h-3.5" />
+                          </button>
+                          <span className="w-8 text-center text-xs font-bold text-black">
+                            {existingLine.quantity}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => onUpdateOutfitQty(existingLine.key, 1)}
+                            aria-label="Sumar una unidad a mi cotización"
+                            className="h-8 w-8 flex items-center justify-center hover:bg-neutral-100 text-black transition"
+                          >
+                            <Plus className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={onOpenOutfitDrawer}
+                          className="text-xs font-semibold text-black hover:underline"
+                        >
+                          Ver mi cotización ({outfitSummary.totalUnits})
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => onAddToOutfit(product, selectedSize)}
+                        className="w-full inline-flex items-center justify-center gap-1.5 border border-neutral-300 hover:border-black bg-white text-black px-3 py-2 text-xs font-semibold transition"
+                      >
+                        <Plus className="w-3.5 h-3.5" />
+                        Sumar a mi cotización (precio regular)
+                      </button>
+                    )}
                   </div>
                 )}
               </div>
@@ -235,17 +375,41 @@ export default function ProductDetailModal({
             {product.sizes && product.sizes.length > 0 && (
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wider text-neutral-500 mb-2">
-                  Tallas de referencia (informativo)
+                  {canQuote
+                    ? "Tallas de referencia (opcional para tu cotización)"
+                    : "Tallas de referencia (informativo)"}
                 </p>
                 <div className="flex flex-wrap gap-2">
-                  {product.sizes.map((size) => (
-                    <span
-                      key={size}
-                      className="inline-flex items-center justify-center border border-neutral-300 bg-neutral-50 px-3 py-1 text-xs font-medium text-neutral-900"
-                    >
-                      {size}
-                    </span>
-                  ))}
+                  {product.sizes.map((size) => {
+                    if (!canQuote) {
+                      return (
+                        <span
+                          key={size}
+                          className="inline-flex items-center justify-center border border-neutral-300 bg-neutral-50 px-3 py-1 text-xs font-medium text-neutral-900"
+                        >
+                          {size}
+                        </span>
+                      );
+                    }
+                    const isSelected = selectedSize === size;
+                    return (
+                      <button
+                        key={size}
+                        type="button"
+                        onClick={() =>
+                          setSelectedSize((prev) => (prev === size ? null : size))
+                        }
+                        aria-pressed={isSelected}
+                        className={`inline-flex items-center justify-center border px-3 py-1 text-xs font-medium transition ${
+                          isSelected
+                            ? "border-black bg-black text-white"
+                            : "border-neutral-300 bg-neutral-50 text-neutral-900 hover:border-black"
+                        }`}
+                      >
+                        {size}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
             )}
