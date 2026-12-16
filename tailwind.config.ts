@@ -9,7 +9,7 @@ const config: Config = {
   theme: {
     extend: {
       fontFamily: {
-        sans: ["var(--font-jakarta)", "var(--font-inter)", "system-ui", "sans-serif"],
+        sans: ['"Plus Jakarta Sans"', '"Inter"', "system-ui", "sans-serif"],
       },
       colors: {
         studio: {
