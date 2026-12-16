@@ -1,14 +1,8 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import type { SocialLink } from "@/lib/types";
-import { SocialIcon } from "./SocialIcons";
 
-interface ContactSectionProps {
-  socialLinks?: SocialLink[];
-}
-
-export default function ContactSection({ socialLinks = [] }: ContactSectionProps) {
+export default function ContactSection() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -125,28 +119,6 @@ export default function ContactSection({ socialLinks = [] }: ContactSectionProps
             </button>
           </div>
         </form>
-
-        {socialLinks.length > 0 && (
-          <div className="border-t border-neutral-200 mt-10 pt-8 text-center">
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-neutral-500 mb-4">
-              También puedes seguirnos en redes
-            </p>
-            <div className="flex flex-wrap items-center justify-center gap-2.5">
-              {socialLinks.map((item, idx) => (
-                <a
-                  key={`${item.platform}-${idx}`}
-                  href={item.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 border border-neutral-300 hover:border-black hover:bg-black hover:text-white px-4 py-2 text-xs font-medium text-neutral-900 rounded-sm transition"
-                >
-                  <SocialIcon platform={item.platform} className="w-4 h-4" />
-                  <span>{item.label}</span>
-                </a>
-              ))}
-            </div>
-          </div>
-        )}
       </div>
     </section>
   );

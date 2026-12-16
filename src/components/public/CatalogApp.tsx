@@ -10,6 +10,7 @@ import FloatingWhatsApp from "./FloatingWhatsApp";
 import HeroCarousel from "./HeroCarousel";
 import ProductDetailModal from "./ProductDetailModal";
 import SearchModal from "./SearchModal";
+import { SocialIcon } from "./SocialIcons";
 import StickyHeader from "./StickyHeader";
 import StoreFooter from "./StoreFooter";
 
@@ -54,9 +55,33 @@ export default function CatalogApp({ initialData }: CatalogAppProps) {
           </section>
         )}
 
+        {(settings.social_links ?? []).length > 0 && (
+          <section className="py-12 sm:py-14 bg-white border-t border-neutral-100">
+            <div className="mx-auto max-w-2xl px-4 sm:px-6 text-center">
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-neutral-500 mb-4">
+                Síguenos en redes
+              </p>
+              <div className="flex flex-wrap items-center justify-center gap-2.5">
+                {settings.social_links.map((item, idx) => (
+                  <a
+                    key={`${item.platform}-${idx}`}
+                    href={item.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 border border-neutral-300 hover:border-black hover:bg-black hover:text-white px-4 py-2 text-xs font-medium text-neutral-900 rounded-sm transition"
+                  >
+                    <SocialIcon platform={item.platform} className="w-4 h-4" />
+                    <span>{item.label}</span>
+                  </a>
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
+
         <FaqAccordion faqs={faqs} />
 
-        <ContactSection socialLinks={settings.social_links ?? []} />
+        <ContactSection />
       </main>
 
       <StoreFooter settings={settings} categories={categories} />
