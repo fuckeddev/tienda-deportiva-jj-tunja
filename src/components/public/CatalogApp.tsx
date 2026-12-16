@@ -13,6 +13,7 @@ import SearchModal from "./SearchModal";
 import { SocialIcon } from "./SocialIcons";
 import StickyHeader from "./StickyHeader";
 import StoreFooter from "./StoreFooter";
+import StoreLocationSection from "./StoreLocationSection";
 
 interface CatalogAppProps {
   initialData: CatalogPayload;
@@ -78,6 +79,8 @@ export default function CatalogApp({ initialData }: CatalogAppProps) {
             </div>
           </section>
         )}
+
+        <StoreLocationSection settings={settings} />
 
         <FaqAccordion faqs={faqs} />
 

@@ -1,8 +1,9 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { ArrowDown, ArrowUp, Pencil, Plus, Save, Trash2, X } from "lucide-react";
+import { ArrowDown, ArrowUp, MapPin, Pencil, Plus, Save, Trash2, X } from "lucide-react";
 import type { FaqItem, SocialLink, SocialPlatform, StoreSettings } from "@/lib/types";
+import { extractGoogleMapsEmbedSrc, resolveMapEmbedUrl } from "@/lib/maps";
 import { SOCIAL_PLATFORM_LABELS } from "@/components/public/SocialIcons";
 
 interface StoreAndFaqsManagerProps {
@@ -33,7 +34,16 @@ export default function StoreAndFaqsManager({
   const [socialLinks, setSocialLinks] = useState<SocialLink[]>(
     Array.isArray(settings.social_links) ? settings.social_links : []
   );
+  const [mapsUrl, setMapsUrl] = useState(settings.maps_url ?? "");
+  const [mapsEmbedUrl, setMapsEmbedUrl] = useState(settings.maps_embed_url ?? "");
   const [savingSettings, setSavingSettings] = useState(false);
+
+  const previewEmbedUrl = resolveMapEmbedUrl({
+    maps_url: mapsUrl,
+    maps_embed_url: mapsEmbedUrl,
+    store_address: storeAddress,
+    city,
+  });
 
   const [faqId, setFaqId] = useState<string | null>(null);
   const [question, setQuestion] = useState("");
@@ -103,6 +113,13 @@ export default function StoreAndFaqsManager({
           };
         });
 
+      const rawMapsUrl = mapsUrl.trim();
+      const normalizedMapsUrl =
+        rawMapsUrl && !/^https?:\/\//i.test(rawMapsUrl)
+          ? `https://${rawMapsUrl}`
+          : rawMapsUrl;
+      const normalizedMapsEmbedUrl = extractGoogleMapsEmbedSrc(mapsEmbedUrl);
+
       const res = await fetch("/api/admin/settings", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
@@ -114,6 +131,8 @@ export default function StoreAndFaqsManager({
           whatsapp_number: whatsappNumber,
           whatsapp_default_message: whatsappMessage,
           social_links: cleanedSocialLinks,
+          maps_url: normalizedMapsUrl,
+          maps_embed_url: normalizedMapsEmbedUrl,
         }),
       });
       const json = await res.json();
@@ -123,6 +142,8 @@ export default function StoreAndFaqsManager({
           ? json.settings.social_links
           : cleanedSocialLinks
       );
+      setMapsUrl(json.settings?.maps_url ?? normalizedMapsUrl);
+      setMapsEmbedUrl(json.settings?.maps_embed_url ?? normalizedMapsEmbedUrl);
       await onRefresh();
       onNotify("Configuración de tienda guardada.");
     } catch (err) {
@@ -403,6 +424,69 @@ export default function StoreAndFaqsManager({
                   </div>
                 </div>
               ))}
+            </div>
+          )}
+        </div>
+
+        {/* Ubicación en Google Maps */}
+        <div className="border-t border-neutral-200 pt-4 space-y-3">
+          <div>
+            <h3 className="text-sm font-bold text-black flex items-center gap-1.5">
+              <MapPin className="w-4 h-4" />
+              Ubicación en Google Maps
+            </h3>
+            <p className="text-xs text-neutral-500">
+              Agrega el enlace de tu local para mostrar un mapa interactivo en la página y llevar directo a Google Maps al hacer clic.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 gap-3">
+            <div>
+              <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-700 mb-1">
+                Enlace directo de Google Maps
+              </label>
+              <input
+                type="text"
+                maxLength={1000}
+                value={mapsUrl}
+                onChange={(e) => setMapsUrl(e.target.value)}
+                placeholder="https://maps.app.goo.gl/... o https://www.google.com/maps/..."
+                className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm focus:border-black focus:outline-none"
+              />
+              <p className="mt-1 text-[11px] text-neutral-500">
+                Pega el enlace de Compartir de Google Maps. Al hacer clic en el mapa o el botón, abrirá tu ubicación exacta.
+              </p>
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-700 mb-1">
+                Mapa embebido de Google Maps (opcional)
+              </label>
+              <input
+                type="text"
+                maxLength={2000}
+                value={mapsEmbedUrl}
+                onChange={(e) =>
+                  setMapsEmbedUrl(extractGoogleMapsEmbedSrc(e.target.value))
+                }
+                placeholder='Pega el código <iframe ...> de "Insertar un mapa" o la URL https://www.google.com/maps/embed?...'
+                className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm focus:border-black focus:outline-none"
+              />
+              <p className="mt-1 text-[11px] text-neutral-500">
+                Si lo dejas vacío, generamos el mapa dinámico automáticamente con tu enlace o dirección.
+              </p>
+            </div>
+          </div>
+
+          {previewEmbedUrl && (
+            <div className="border border-neutral-200 rounded-md overflow-hidden bg-[#EAEAEA]">
+              <iframe
+                src={previewEmbedUrl}
+                title="Vista previa del mapa"
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+                className="w-full h-48 border-0"
+              />
             </div>
           )}
         </div>

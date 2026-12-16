@@ -104,6 +104,8 @@ export interface StoreSettings {
   whatsapp_number: string;
   whatsapp_default_message: string;
   social_links: SocialLink[];
+  maps_url: string;
+  maps_embed_url: string;
   updated_at: string;
 }
 

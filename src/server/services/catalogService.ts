@@ -20,6 +20,8 @@ const DEFAULT_SETTINGS: StoreSettings = {
   whatsapp_default_message:
     "Hola Tienda Deportiva JJ Tunja, quiero consultar por prendas del catálogo.",
   social_links: [],
+  maps_url: "",
+  maps_embed_url: "",
   updated_at: new Date().toISOString(),
 };
 
@@ -78,6 +80,8 @@ export async function getPublicCatalog(): Promise<CatalogPayload> {
         social_links: Array.isArray(rawSettings.social_links)
           ? rawSettings.social_links
           : [],
+        maps_url: rawSettings.maps_url ?? "",
+        maps_embed_url: rawSettings.maps_embed_url ?? "",
       }
     : DEFAULT_SETTINGS;
   const heroSlides = (slidesRes.data as HeroSlide[] | null) ?? [];

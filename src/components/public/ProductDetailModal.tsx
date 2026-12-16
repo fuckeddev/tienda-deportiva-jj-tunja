@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, MessageCircle, X } from "lucide-react";
 import { buildWhatsAppProductUrl, formatCOP } from "@/lib/format";
 import type { Product } from "@/lib/types";
@@ -17,15 +17,41 @@ export default function ProductDetailModal({
   onClose,
 }: ProductDetailModalProps) {
   const [imageIdx, setImageIdx] = useState(0);
+  const trackRef = useRef<HTMLDivElement | null>(null);
+
+  const images = product?.images ?? [];
+  const total = images.length;
+  const safeIdx = total > 0 ? imageIdx % total : 0;
+
+  const scrollToImage = useCallback(
+    (targetIdx: number) => {
+      if (total <= 0) return;
+      const normalized = ((targetIdx % total) + total) % total;
+      setImageIdx(normalized);
+      const track = trackRef.current;
+      if (track && track.clientWidth > 0) {
+        track.scrollTo({
+          left: normalized * track.clientWidth,
+          behavior: "smooth",
+        });
+      }
+    },
+    [total]
+  );
 
   useEffect(() => {
     setImageIdx(0);
+    if (trackRef.current) {
+      trackRef.current.scrollLeft = 0;
+    }
   }, [product?.id]);
 
   useEffect(() => {
     if (!product) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
+      if (e.key === "ArrowLeft" && total > 1) scrollToImage(safeIdx - 1);
+      if (e.key === "ArrowRight" && total > 1) scrollToImage(safeIdx + 1);
     };
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -34,14 +60,9 @@ export default function ProductDetailModal({
       document.body.style.overflow = prevOverflow;
       window.removeEventListener("keydown", onKey);
     };
-  }, [product, onClose]);
+  }, [product, onClose, total, safeIdx, scrollToImage]);
 
   if (!product) return null;
-
-  const images = product.images ?? [];
-  const total = images.length;
-  const safeIdx = total > 0 ? imageIdx % total : 0;
-  const currentImg = images[safeIdx];
 
   const hasOffer =
     product.sale_price !== null && product.sale_price < product.regular_price;
@@ -72,12 +93,33 @@ export default function ProductDetailModal({
         {/* Left: Photo Gallery */}
         <div className="bg-[#EAEAEA] flex flex-col justify-between">
           <div className="relative aspect-[4/5] w-full overflow-hidden">
-            {currentImg ? (
-              <img
-                src={currentImg.image_url}
-                alt={currentImg.alt_text || product.name}
-                className="h-full w-full object-cover object-center"
-              />
+            {total > 0 ? (
+              <div
+                ref={trackRef}
+                onScroll={(e) => {
+                  const el = e.currentTarget;
+                  if (el.clientWidth <= 0) return;
+                  const idx = Math.round(el.scrollLeft / el.clientWidth);
+                  if (idx >= 0 && idx < total && idx !== imageIdx) {
+                    setImageIdx(idx);
+                  }
+                }}
+                className="flex h-full w-full overflow-x-auto snap-x snap-mandatory scroll-smooth touch-pan-x touch-pan-y [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+              >
+                {images.map((img, idx) => (
+                  <div
+                    key={img.id ?? `${img.image_url}-${idx}`}
+                    className="w-full h-full shrink-0 snap-center snap-always"
+                  >
+                    <img
+                      src={img.image_url}
+                      alt={img.alt_text || `${product.name} ${idx + 1}`}
+                      draggable={false}
+                      className="h-full w-full object-cover object-center select-none"
+                    />
+                  </div>
+                ))}
+              </div>
             ) : (
               <div className="h-full w-full flex items-center justify-center text-xs uppercase tracking-widest text-neutral-400">
                 Sin fotografía
@@ -85,28 +127,44 @@ export default function ProductDetailModal({
             )}
 
             {hasOffer && (
-              <span className="absolute top-4 left-4 rounded-full bg-white px-3 py-1 text-xs font-medium text-black shadow-sm">
+              <span className="absolute top-4 left-4 z-10 rounded-full bg-white px-3 py-1 text-xs font-medium text-black shadow-sm">
                 3+ prendas / Outfit
               </span>
             )}
 
             {total > 1 && (
               <>
+                <span className="absolute bottom-3 left-3 z-10 rounded-full bg-white/90 px-2.5 py-0.5 text-[11px] font-semibold text-black shadow-sm">
+                  {safeIdx + 1} / {total}
+                </span>
+
+                <div className="absolute bottom-3.5 left-1/2 -translate-x-1/2 z-10 flex items-center gap-1.5">
+                  {images.map((img, idx) => (
+                    <button
+                      key={img.id ?? `dot-${idx}`}
+                      type="button"
+                      onClick={() => scrollToImage(idx)}
+                      aria-label={`Ir a imagen ${idx + 1}`}
+                      className={`h-1.5 rounded-full transition-all ${
+                        idx === safeIdx ? "w-5 bg-black" : "w-1.5 bg-black/30"
+                      }`}
+                    />
+                  ))}
+                </div>
+
                 <button
                   type="button"
-                  onClick={() =>
-                    setImageIdx((p) => (p === 0 ? total - 1 : p - 1))
-                  }
+                  onClick={() => scrollToImage(safeIdx - 1)}
                   aria-label="Imagen anterior"
-                  className="absolute left-3 top-1/2 -translate-y-1/2 h-9 w-9 rounded-full bg-white/90 hover:bg-white text-black flex items-center justify-center shadow-sm transition"
+                  className="hidden sm:flex absolute left-3 top-1/2 -translate-y-1/2 z-10 h-9 w-9 rounded-full bg-white/90 hover:bg-white text-black items-center justify-center shadow-sm transition"
                 >
                   <ChevronLeft className="w-4 h-4" />
                 </button>
                 <button
                   type="button"
-                  onClick={() => setImageIdx((p) => (p + 1) % total)}
+                  onClick={() => scrollToImage(safeIdx + 1)}
                   aria-label="Imagen siguiente"
-                  className="absolute right-3 top-1/2 -translate-y-1/2 h-9 w-9 rounded-full bg-white/90 hover:bg-white text-black flex items-center justify-center shadow-sm transition"
+                  className="hidden sm:flex absolute right-3 top-1/2 -translate-y-1/2 z-10 h-9 w-9 rounded-full bg-white/90 hover:bg-white text-black items-center justify-center shadow-sm transition"
                 >
                   <ChevronRight className="w-4 h-4" />
                 </button>
@@ -120,7 +178,7 @@ export default function ProductDetailModal({
                 <button
                   key={img.id}
                   type="button"
-                  onClick={() => setImageIdx(idx)}
+                  onClick={() => scrollToImage(idx)}
                   className={`h-16 w-14 shrink-0 overflow-hidden bg-[#EAEAEA] border transition ${
                     idx === safeIdx ? "border-black" : "border-transparent opacity-65 hover:opacity-100"
                   }`}

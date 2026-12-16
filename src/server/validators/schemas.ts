@@ -139,6 +139,41 @@ export const storeSettingsSchema = z.object({
     .max(24),
   whatsapp_default_message: z.string().trim().min(5).max(500),
   social_links: z.array(socialLinkSchema).max(12).optional().default([]),
+  maps_url: z
+    .string()
+    .trim()
+    .max(1000)
+    .optional()
+    .default("")
+    .refine((val) => {
+      if (!val) return true;
+      try {
+        const u = new URL(val);
+        return u.protocol === "https:" || u.protocol === "http:";
+      } catch {
+        return false;
+      }
+    }, "Ingresa un enlace válido de Google Maps que empiece por https://."),
+  maps_embed_url: z
+    .string()
+    .trim()
+    .max(2000)
+    .optional()
+    .default("")
+    .refine((val) => {
+      if (!val) return true;
+      try {
+        const u = new URL(val);
+        const host = u.hostname.toLowerCase();
+        return (
+          u.protocol === "https:" &&
+          (host === "google.com" || host.endsWith(".google.com")) &&
+          u.pathname.startsWith("/maps")
+        );
+      } catch {
+        return false;
+      }
+    }, "Ingresa una URL de inserción válida de Google Maps (https://www.google.com/maps/embed...)."),
 });
 
 export const contactMessageSchema = z.object({
