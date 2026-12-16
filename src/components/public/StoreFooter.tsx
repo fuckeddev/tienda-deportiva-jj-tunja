@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Category, StoreSettings } from "@/lib/types";
+import { SocialIcon } from "./SocialIcons";
 
 interface StoreFooterProps {
   settings: StoreSettings;
@@ -18,6 +19,28 @@ export default function StoreFooter({ settings, categories }: StoreFooterProps) 
             {settings.store_address}
           </p>
           <p className="mt-1 text-xs text-white/65">{settings.city}</p>
+
+          {(settings.social_links ?? []).length > 0 && (
+            <div className="mt-5">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-white/50 mb-2.5">
+                Síguenos
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {settings.social_links.map((item, idx) => (
+                  <a
+                    key={`${item.platform}-${idx}`}
+                    href={item.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 border border-white/25 hover:border-white hover:bg-white hover:text-black px-2.5 py-1.5 text-xs text-white/85 transition"
+                  >
+                    <SocialIcon platform={item.platform} className="w-3.5 h-3.5" />
+                    <span>{item.label}</span>
+                  </a>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
 
         <div>

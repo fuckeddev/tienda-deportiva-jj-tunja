@@ -19,6 +19,7 @@ const DEFAULT_SETTINGS: StoreSettings = {
   whatsapp_number: "573100000000",
   whatsapp_default_message:
     "Hola Tienda Deportiva JJ Tunja, quiero consultar por prendas del catálogo.",
+  social_links: [],
   updated_at: new Date().toISOString(),
 };
 
@@ -70,7 +71,15 @@ export async function getPublicCatalog(): Promise<CatalogPayload> {
       .order("created_at", { ascending: true }),
   ]);
 
-  const settings = (settingsRes.data as StoreSettings | null) ?? DEFAULT_SETTINGS;
+  const rawSettings = settingsRes.data as StoreSettings | null;
+  const settings: StoreSettings = rawSettings
+    ? {
+        ...rawSettings,
+        social_links: Array.isArray(rawSettings.social_links)
+          ? rawSettings.social_links
+          : [],
+      }
+    : DEFAULT_SETTINGS;
   const heroSlides = (slidesRes.data as HeroSlide[] | null) ?? [];
   const categories = (categoriesRes.data as Category[] | null) ?? [];
   const rawProducts = (productsRes.data as Omit<Product, "images">[] | null) ?? [];
@@ -132,3 +141,4 @@ export async function createContactMessage(input: {
     p_comment: input.comment,
   });
 }
+

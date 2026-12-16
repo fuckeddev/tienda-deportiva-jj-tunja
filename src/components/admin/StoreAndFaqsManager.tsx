@@ -2,7 +2,8 @@
 
 import { useState, type FormEvent } from "react";
 import { ArrowDown, ArrowUp, Pencil, Plus, Save, Trash2, X } from "lucide-react";
-import type { FaqItem, StoreSettings } from "@/lib/types";
+import type { FaqItem, SocialLink, SocialPlatform, StoreSettings } from "@/lib/types";
+import { SOCIAL_PLATFORM_LABELS } from "@/components/public/SocialIcons";
 
 interface StoreAndFaqsManagerProps {
   settings: StoreSettings;
@@ -29,6 +30,9 @@ export default function StoreAndFaqsManager({
   const [whatsappMessage, setWhatsappMessage] = useState(
     settings.whatsapp_default_message
   );
+  const [socialLinks, setSocialLinks] = useState<SocialLink[]>(
+    Array.isArray(settings.social_links) ? settings.social_links : []
+  );
   const [savingSettings, setSavingSettings] = useState(false);
 
   const [faqId, setFaqId] = useState<string | null>(null);
@@ -37,10 +41,68 @@ export default function StoreAndFaqsManager({
   const [faqActive, setFaqActive] = useState(true);
   const [savingFaq, setSavingFaq] = useState(false);
 
+  function addSocialLink() {
+    if (socialLinks.length >= 12) return;
+    setSocialLinks((prev) => [
+      ...prev,
+      { platform: "instagram", label: "Instagram", url: "" },
+    ]);
+  }
+
+  function updateSocialPlatform(idx: number, nextPlatform: SocialPlatform) {
+    setSocialLinks((prev) =>
+      prev.map((item, i) => {
+        if (i !== idx) return item;
+        const prevDefault = SOCIAL_PLATFORM_LABELS[item.platform];
+        const nextLabel =
+          !item.label.trim() || item.label === prevDefault
+            ? SOCIAL_PLATFORM_LABELS[nextPlatform]
+            : item.label;
+        return { ...item, platform: nextPlatform, label: nextLabel };
+      })
+    );
+  }
+
+  function updateSocialField(idx: number, field: "label" | "url", value: string) {
+    setSocialLinks((prev) =>
+      prev.map((item, i) => (i === idx ? { ...item, [field]: value } : item))
+    );
+  }
+
+  function moveSocialLink(idx: number, dir: -1 | 1) {
+    const target = idx + dir;
+    if (target < 0 || target >= socialLinks.length) return;
+    setSocialLinks((prev) => {
+      const copy = [...prev];
+      const [moved] = copy.splice(idx, 1);
+      copy.splice(target, 0, moved);
+      return copy;
+    });
+  }
+
+  function removeSocialLink(idx: number) {
+    setSocialLinks((prev) => prev.filter((_, i) => i !== idx));
+  }
+
   async function handleSaveSettings(e: FormEvent) {
     e.preventDefault();
     setSavingSettings(true);
     try {
+      const cleanedSocialLinks = socialLinks
+        .filter((item) => item.url.trim() || (item.label.trim() && item.label !== SOCIAL_PLATFORM_LABELS[item.platform]))
+        .map((item) => {
+          const rawUrl = item.url.trim();
+          const normalizedUrl =
+            rawUrl && !/^https?:\/\//i.test(rawUrl)
+              ? `https://${rawUrl}`
+              : rawUrl;
+          return {
+            platform: item.platform,
+            label: item.label.trim() || SOCIAL_PLATFORM_LABELS[item.platform],
+            url: normalizedUrl,
+          };
+        });
+
       const res = await fetch("/api/admin/settings", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
@@ -51,10 +113,16 @@ export default function StoreAndFaqsManager({
           announcement_bar_text: announcementText,
           whatsapp_number: whatsappNumber,
           whatsapp_default_message: whatsappMessage,
+          social_links: cleanedSocialLinks,
         }),
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "No se pudo guardar.");
+      setSocialLinks(
+        Array.isArray(json.settings?.social_links)
+          ? json.settings.social_links
+          : cleanedSocialLinks
+      );
       await onRefresh();
       onNotify("Configuración de tienda guardada.");
     } catch (err) {
@@ -223,6 +291,122 @@ export default function StoreAndFaqsManager({
           />
         </div>
 
+        {/* Redes sociales */}
+        <div className="border-t border-neutral-200 pt-4 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 className="text-sm font-bold text-black">Redes sociales</h3>
+              <p className="text-xs text-neutral-500">
+                Agrega Instagram, TikTok, Facebook u otras redes. Se mostrarán en el pie de página y en la sección de contacto.
+              </p>
+            </div>
+            <button
+              type="button"
+              disabled={socialLinks.length >= 12}
+              onClick={addSocialLink}
+              className="inline-flex items-center gap-1.5 border border-neutral-300 hover:border-black bg-white px-3 py-1.5 text-xs font-semibold text-black rounded-md disabled:opacity-40 transition"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              Agregar red social
+            </button>
+          </div>
+
+          {socialLinks.length === 0 ? (
+            <div className="border border-dashed border-neutral-300 rounded-md p-4 text-center text-xs text-neutral-500">
+              Aún no has agregado redes sociales.
+            </div>
+          ) : (
+            <div className="space-y-2.5">
+              {socialLinks.map((item, idx) => (
+                <div
+                  key={`${item.platform}-${idx}`}
+                  className="bg-neutral-50 border border-neutral-200 p-3 rounded-md grid grid-cols-1 sm:grid-cols-[150px_1fr_1.4fr_auto] gap-2.5 items-end"
+                >
+                  <div>
+                    <label className="block text-[10px] font-semibold uppercase tracking-wider text-neutral-600 mb-1">
+                      Red
+                    </label>
+                    <select
+                      value={item.platform}
+                      onChange={(e) =>
+                        updateSocialPlatform(idx, e.target.value as SocialPlatform)
+                      }
+                      className="w-full rounded-md border border-neutral-300 bg-white px-2.5 py-2 text-xs focus:border-black focus:outline-none"
+                    >
+                      {(Object.keys(SOCIAL_PLATFORM_LABELS) as SocialPlatform[]).map(
+                        (plat) => (
+                          <option key={plat} value={plat}>
+                            {SOCIAL_PLATFORM_LABELS[plat]}
+                          </option>
+                        )
+                      )}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-[10px] font-semibold uppercase tracking-wider text-neutral-600 mb-1">
+                      Nombre o @usuario
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      maxLength={60}
+                      value={item.label}
+                      onChange={(e) => updateSocialField(idx, "label", e.target.value)}
+                      placeholder="@tiendajjtunja"
+                      className="w-full rounded-md border border-neutral-300 bg-white px-2.5 py-2 text-xs focus:border-black focus:outline-none"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-[10px] font-semibold uppercase tracking-wider text-neutral-600 mb-1">
+                      Enlace (URL)
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      maxLength={500}
+                      value={item.url}
+                      onChange={(e) => updateSocialField(idx, "url", e.target.value)}
+                      placeholder="https://instagram.com/tiendajjtunja"
+                      className="w-full rounded-md border border-neutral-300 bg-white px-2.5 py-2 text-xs focus:border-black focus:outline-none"
+                    />
+                  </div>
+
+                  <div className="flex items-center gap-1 justify-end">
+                    <button
+                      type="button"
+                      disabled={idx === 0}
+                      onClick={() => moveSocialLink(idx, -1)}
+                      aria-label="Subir red social"
+                      className="p-1.5 border border-neutral-200 bg-white rounded disabled:opacity-30 hover:border-black"
+                    >
+                      <ArrowUp className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      disabled={idx === socialLinks.length - 1}
+                      onClick={() => moveSocialLink(idx, 1)}
+                      aria-label="Bajar red social"
+                      className="p-1.5 border border-neutral-200 bg-white rounded disabled:opacity-30 hover:border-black"
+                    >
+                      <ArrowDown className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => removeSocialLink(idx)}
+                      aria-label="Eliminar red social"
+                      className="p-1.5 border border-red-200 bg-white text-red-600 rounded hover:bg-red-50"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
         <button
           type="submit"
           disabled={savingSettings}
@@ -352,3 +536,4 @@ export default function StoreAndFaqsManager({
     </div>
   );
 }
+

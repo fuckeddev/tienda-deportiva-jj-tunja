@@ -98,6 +98,35 @@ export const faqSchema = z.object({
   is_active: z.boolean().default(true),
 });
 
+export const socialLinkSchema = z.object({
+  platform: z.enum([
+    "instagram",
+    "tiktok",
+    "facebook",
+    "youtube",
+    "x",
+    "threads",
+    "other",
+  ]),
+  label: z
+    .string()
+    .trim()
+    .min(1, "Agrega un nombre o usuario para la red social.")
+    .max(60),
+  url: z
+    .string()
+    .trim()
+    .max(500)
+    .refine((val) => {
+      try {
+        const parsed = new URL(val);
+        return parsed.protocol === "https:" || parsed.protocol === "http:";
+      } catch {
+        return false;
+      }
+    }, "Ingresa una URL válida que empiece por https:// o http://."),
+});
+
 export const storeSettingsSchema = z.object({
   store_name: z.string().trim().min(2).max(120),
   city: z.string().trim().min(2).max(120),
@@ -109,6 +138,7 @@ export const storeSettingsSchema = z.object({
     .min(7, "Ingresa un número de WhatsApp válido (incluye código de país, ej. 57310...).")
     .max(24),
   whatsapp_default_message: z.string().trim().min(5).max(500),
+  social_links: z.array(socialLinkSchema).max(12).optional().default([]),
 });
 
 export const contactMessageSchema = z.object({

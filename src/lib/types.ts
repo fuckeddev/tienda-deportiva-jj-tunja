@@ -80,6 +80,21 @@ export interface ContactMessage {
   created_at: string;
 }
 
+export type SocialPlatform =
+  | "instagram"
+  | "tiktok"
+  | "facebook"
+  | "youtube"
+  | "x"
+  | "threads"
+  | "other";
+
+export interface SocialLink {
+  platform: SocialPlatform;
+  label: string;
+  url: string;
+}
+
 export interface StoreSettings {
   id: number;
   store_name: string;
@@ -88,6 +103,7 @@ export interface StoreSettings {
   announcement_bar_text: string;
   whatsapp_number: string;
   whatsapp_default_message: string;
+  social_links: SocialLink[];
   updated_at: string;
 }
 
@@ -113,3 +129,4 @@ export interface AdminOverviewPayload {
   storeSettings: StoreSettings;
   contactMessages: ContactMessage[];
 }
+

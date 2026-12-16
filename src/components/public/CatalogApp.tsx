@@ -56,7 +56,7 @@ export default function CatalogApp({ initialData }: CatalogAppProps) {
 
         <FaqAccordion faqs={faqs} />
 
-        <ContactSection />
+        <ContactSection socialLinks={settings.social_links ?? []} />
       </main>
 
       <StoreFooter settings={settings} categories={categories} />
@@ -82,3 +82,4 @@ export default function CatalogApp({ initialData }: CatalogAppProps) {
     </div>
   );
 }
+
