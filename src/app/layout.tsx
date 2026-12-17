@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import StoreAnalytics from "@/components/public/StoreAnalytics";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -22,6 +23,7 @@ export default function RootLayout({
     <html lang="es">
       <body className="font-sans bg-white text-black antialiased">
         {children}
+        <StoreAnalytics />
       </body>
     </html>
   );

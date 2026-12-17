@@ -1,8 +1,9 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { ADMIN_DEVICE_STORAGE_KEY } from "@/components/public/StoreAnalytics";
 import {
   ExternalLink,
   FolderTree,
@@ -32,6 +33,14 @@ export default function AdminShell({ adminUser, initialData }: AdminShellProps) 
   const [tab, setTab] = useState<TabKey>("products");
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(ADMIN_DEVICE_STORAGE_KEY, "1");
+    } catch {
+      // Ignorar si el almacenamiento local está bloqueado
+    }
+  }, []);
 
   const unreadCount = data.contactMessages.filter((m) => !m.is_read).length;
 
