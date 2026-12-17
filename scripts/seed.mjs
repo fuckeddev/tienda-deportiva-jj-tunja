@@ -43,9 +43,16 @@ const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
   auth: { persistSession: false, autoRefreshToken: false },
 });
 
-const ADMIN_EMAIL = process.env.SEED_ADMIN_EMAIL || "admin@tiendajjtunja.com";
-const ADMIN_USERNAME = process.env.SEED_ADMIN_USERNAME || "admin";
-const ADMIN_PASSWORD = process.env.SEED_ADMIN_PASSWORD || "AdminJJ2026!";
+const ADMIN_EMAIL = process.env.SEED_ADMIN_EMAIL;
+const ADMIN_USERNAME = process.env.SEED_ADMIN_USERNAME;
+const ADMIN_PASSWORD = process.env.SEED_ADMIN_PASSWORD;
+
+if (!ADMIN_EMAIL || !ADMIN_USERNAME || !ADMIN_PASSWORD) {
+  console.error(
+    "Faltan variables de entorno requeridas para seed: SEED_ADMIN_EMAIL, SEED_ADMIN_USERNAME y SEED_ADMIN_PASSWORD."
+  );
+  process.exit(1);
+}
 
 const categories = [
   {
@@ -524,3 +531,4 @@ main().catch((err) => {
   console.error("Seed fallido:", err);
   process.exit(1);
 });
+
