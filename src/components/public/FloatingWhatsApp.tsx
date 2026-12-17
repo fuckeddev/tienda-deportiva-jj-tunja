@@ -1,5 +1,6 @@
 "use client";
 
+import { trackStoreEvent } from "@/lib/analyticsClient";
 import { buildWhatsAppStoreUrl } from "@/lib/format";
 
 interface FloatingWhatsAppProps {
@@ -18,6 +19,7 @@ export default function FloatingWhatsApp({
       href={href}
       target="_blank"
       rel="noopener noreferrer"
+      onClick={() => trackStoreEvent("whatsapp_floating")}
       aria-label="Consultar por WhatsApp"
       title="Escríbenos por WhatsApp"
       className="fixed bottom-6 right-6 z-50 h-14 w-14 rounded-full bg-[#25D366] hover:bg-[#1ebe5d] text-white shadow-lg hover:scale-105 flex items-center justify-center transition"
@@ -32,3 +34,4 @@ export default function FloatingWhatsApp({
     </a>
   );
 }
+

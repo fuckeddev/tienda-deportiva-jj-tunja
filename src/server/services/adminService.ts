@@ -143,7 +143,7 @@ export async function deleteFaq(id: string): Promise<void> {
 }
 
 export async function updateStoreSettings(
-  input: Omit<StoreSettings, "id" | "updated_at">
+  input: Omit<StoreSettings, "id" | "updated_at" | "analytics_reset_at">
 ): Promise<StoreSettings> {
   return callBackendRpc<StoreSettings>("srv_update_store_settings", {
     p_payload: input,
@@ -163,3 +163,4 @@ export async function setContactMessageRead(
 export async function deleteContactMessage(id: string): Promise<void> {
   await callBackendRpc("srv_delete_contact_message", { p_id: id });
 }
+

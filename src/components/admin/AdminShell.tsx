@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ADMIN_DEVICE_STORAGE_KEY } from "@/components/public/StoreAnalytics";
 import {
+  BarChart3,
   ExternalLink,
   FolderTree,
   Image as ImageIcon,
@@ -14,6 +15,7 @@ import {
   Settings,
 } from "lucide-react";
 import type { AdminOverviewPayload, AdminSessionUser } from "@/lib/types";
+import AnalyticsManager from "./AnalyticsManager";
 import CategoriesManager from "./CategoriesManager";
 import HeroManager from "./HeroManager";
 import MessagesInbox from "./MessagesInbox";
@@ -25,7 +27,13 @@ interface AdminShellProps {
   initialData: AdminOverviewPayload;
 }
 
-type TabKey = "products" | "categories" | "hero" | "settings" | "messages";
+type TabKey =
+  | "products"
+  | "categories"
+  | "hero"
+  | "settings"
+  | "messages"
+  | "analytics";
 
 export default function AdminShell({ adminUser, initialData }: AdminShellProps) {
   const router = useRouter();
@@ -87,6 +95,11 @@ export default function AdminShell({ adminUser, initialData }: AdminShellProps) 
       id: "messages",
       label: unreadCount > 0 ? `Mensajes (${unreadCount} nuevos)` : `Mensajes (${data.contactMessages.length})`,
       icon: Mail,
+    },
+    {
+      id: "analytics",
+      label: "Estadísticas",
+      icon: BarChart3,
     },
   ];
 
@@ -203,6 +216,10 @@ export default function AdminShell({ adminUser, initialData }: AdminShellProps) 
             onNotify={notify}
             onError={fail}
           />
+        )}
+
+        {tab === "analytics" && (
+          <AnalyticsManager onNotify={notify} onError={fail} />
         )}
       </div>
     </div>

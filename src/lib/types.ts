@@ -106,6 +106,7 @@ export interface StoreSettings {
   social_links: SocialLink[];
   maps_url: string;
   maps_embed_url: string;
+  analytics_reset_at?: string;
   updated_at: string;
 }
 
@@ -130,5 +131,81 @@ export interface AdminOverviewPayload {
   faqs: FaqItem[];
   storeSettings: StoreSettings;
   contactMessages: ContactMessage[];
+}
+
+export type AnalyticsRange = "since_reset" | "today" | "7d" | "30d";
+
+export type AnalyticsEventType =
+  | "pageview"
+  | "product_view"
+  | "whatsapp_product"
+  | "whatsapp_outfit"
+  | "whatsapp_floating";
+
+export interface AnalyticsSummary {
+  visitors: number;
+  pageviews: number;
+  product_views: number;
+  whatsapp_clicks: number;
+  whatsapp_product_clicks: number;
+  whatsapp_outfit_clicks: number;
+  whatsapp_floating_clicks: number;
+}
+
+export interface AnalyticsSeriesPoint {
+  bucket_iso: string;
+  visitors: number;
+  pageviews: number;
+  whatsapp_clicks: number;
+}
+
+export interface AnalyticsBreakdownRow {
+  label: string;
+  visitors: number;
+  pageviews: number;
+}
+
+export interface AnalyticsLocationRow {
+  country: string;
+  city: string;
+  visitors: number;
+  pageviews: number;
+}
+
+export interface AnalyticsTopProductRow {
+  product_name: string;
+  views: number;
+  whatsapp_clicks: number;
+}
+
+export interface AnalyticsRecentEvent {
+  id: string;
+  event_type: AnalyticsEventType;
+  channel: string;
+  device_type: "mobile" | "tablet" | "desktop";
+  os_name: string;
+  browser_name: string;
+  country: string;
+  city: string;
+  product_name: string;
+  created_at: string;
+}
+
+export interface AnalyticsDashboardPayload {
+  range: AnalyticsRange;
+  reset_at: string;
+  window_start: string;
+  generated_at: string;
+  granularity: "hour" | "day";
+  summary: AnalyticsSummary;
+  series: AnalyticsSeriesPoint[];
+  channels: AnalyticsBreakdownRow[];
+  referrers: AnalyticsBreakdownRow[];
+  devices: AnalyticsBreakdownRow[];
+  operating_systems: AnalyticsBreakdownRow[];
+  browsers: AnalyticsBreakdownRow[];
+  locations: AnalyticsLocationRow[];
+  top_products: AnalyticsTopProductRow[];
+  recent_events: AnalyticsRecentEvent[];
 }
 

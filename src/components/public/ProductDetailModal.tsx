@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Layers, MessageCircle, Minus, Plus, X } from "lucide-react";
+import { trackStoreEvent } from "@/lib/analyticsClient";
 import { buildWhatsAppProductUrl, formatCOP } from "@/lib/format";
 import {
   hasOutfitPrice,
@@ -33,6 +34,7 @@ export default function ProductDetailModal({
   const [imageIdx, setImageIdx] = useState(0);
   const [selectedSize, setSelectedSize] = useState<string | null>(null);
   const trackRef = useRef<HTMLDivElement | null>(null);
+  const lastTrackedProductRef = useRef<{ id: string; ts: number } | null>(null);
 
   const images = product?.images ?? [];
   const total = images.length;
@@ -60,7 +62,18 @@ export default function ProductDetailModal({
     if (trackRef.current) {
       trackRef.current.scrollLeft = 0;
     }
-  }, [product?.id]);
+    if (product) {
+      const now = Date.now();
+      const prev = lastTrackedProductRef.current;
+      if (!prev || prev.id !== product.id || now - prev.ts > 2000) {
+        lastTrackedProductRef.current = { id: product.id, ts: now };
+        trackStoreEvent("product_view", {
+          productId: product.id,
+          productName: product.name,
+        });
+      }
+    }
+  }, [product]);
 
   useEffect(() => {
     if (!product) return;
@@ -432,6 +445,12 @@ export default function ProductDetailModal({
               href={whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
+              onClick={() =>
+                trackStoreEvent("whatsapp_product", {
+                  productId: product.id,
+                  productName: product.name,
+                })
+              }
               className="w-full min-h-[48px] bg-black hover:bg-neutral-800 text-white px-6 py-3.5 text-sm font-semibold flex items-center justify-center gap-2.5 transition"
             >
               <MessageCircle className="w-4 h-4" />

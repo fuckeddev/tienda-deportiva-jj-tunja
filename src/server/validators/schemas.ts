@@ -191,3 +191,19 @@ export const messagePatchSchema = z.object({
   is_read: z.boolean(),
 });
 
+export const analyticsTrackSchema = z.object({
+  visitor_id: z.string().trim().min(6).max(80),
+  event_type: z.enum([
+    "pageview",
+    "product_view",
+    "whatsapp_product",
+    "whatsapp_outfit",
+    "whatsapp_floating",
+  ]),
+  path: z.string().trim().max(200).optional().default("/"),
+  referrer: z.string().trim().max(1000).optional().default(""),
+  utm_source: z.string().trim().max(120).optional().default(""),
+  product_id: z.string().trim().max(80).optional().nullable(),
+  product_name: z.string().trim().max(160).optional().default(""),
+});
+

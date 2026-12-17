@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo } from "react";
 import { Layers, MessageCircle, Minus, Plus, Trash2, X } from "lucide-react";
+import { trackStoreEvent } from "@/lib/analyticsClient";
 import { formatCOP } from "@/lib/format";
 import {
   buildWhatsAppOutfitUrl,
@@ -369,6 +370,17 @@ export default function OutfitDrawer({
             href={whatsappUrl}
             target="_blank"
             rel="noopener noreferrer"
+            onClick={() => {
+              if (summary.lines.length > 0) {
+                const summaryLabel = summary.lines
+                  .map((l) => `${l.quantity}x ${l.product.name}`)
+                  .join(", ")
+                  .slice(0, 150);
+                trackStoreEvent("whatsapp_outfit", {
+                  productName: summaryLabel,
+                });
+              }
+            }}
             className={`w-full min-h-[46px] px-5 py-3 text-sm font-semibold flex items-center justify-center gap-2 transition ${
               summary.lines.length > 0
                 ? "bg-black hover:bg-neutral-800 text-white"
